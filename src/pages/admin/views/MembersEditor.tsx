@@ -55,7 +55,8 @@ export function MembersEditor({
 
 	const addName = (si: number) => {
 		const n = (newNames[si] || "").trim();
-		if (!n) return;
+		// Names are stored as a set, so a duplicate would be dropped on save.
+		if (!n || sections[si].names.includes(n)) return;
 		commit(
 			sections.map((s: MembersSection, j: number) =>
 				j === si ? { ...s, names: [...s.names, n] } : s,
@@ -89,7 +90,9 @@ export function MembersEditor({
 				{sections.map((sec: MembersSection, si: number) => {
 					return (
 						<div
-							key={sec.key}
+							// The key is editable: keying on it would drop focus on every keystroke.
+							// biome-ignore lint/suspicious/noArrayIndexKey: see above
+							key={si}
 							className="animate-fade-in rounded-[2rem] border border-white/10 bg-black/40 p-8 md:p-10"
 						>
 							<div className="mb-8 flex flex-col gap-6 md:flex-row md:items-center">

@@ -108,7 +108,9 @@ export function AgendaEditor({
 					const isMissingDate = ev.date.trim() === "";
 
 					return (
-						<div key={ev.id} className="animate-fade-in">
+						// The id is editable: keying on it would drop focus on every keystroke.
+						// biome-ignore lint/suspicious/noArrayIndexKey: see above
+						<div key={idx} className="animate-fade-in">
 							<button
 								type="button"
 								onClick={() => setExpanded(open ? null : idx)}

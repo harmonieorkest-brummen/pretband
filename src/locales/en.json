@@ -103,6 +103,8 @@
 		"boundary_button": "REFRESH PAGE"
 	},
 	"admin": {
+		"load_error": "Could not load the data.",
+		"retry": "Try again",
 		"loading": "Loading...",
 		"login": {
 			"title": "ADMIN",

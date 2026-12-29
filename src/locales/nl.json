@@ -103,6 +103,8 @@
 		"boundary_button": "PAGINA VERNIEUWEN"
 	},
 	"admin": {
+		"load_error": "Laden van gegevens is mislukt.",
+		"retry": "Opnieuw proberen",
 		"loading": "Laden...",
 		"login": {
 			"title": "BEHEER",

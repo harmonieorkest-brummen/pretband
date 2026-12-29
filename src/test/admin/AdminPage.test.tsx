@@ -13,7 +13,6 @@ import {
 	persistData,
 	saveAgenda,
 	saveMembers,
-	saveTranslations,
 } from "@/utils/adminData";
 
 // i18n: the panel and every real child editor only consume `t`; return the key.
@@ -41,10 +40,8 @@ vi.mock("@/utils/adminData", () => {
 		fetchAgenda: vi.fn(),
 		fetchGallery: vi.fn(),
 		fetchRedirects: vi.fn(),
-		fetchTranslations: vi.fn(),
 		saveMembers: vi.fn(),
 		saveAgenda: vi.fn(),
-		saveTranslations: vi.fn(),
 		saveRedirects: vi.fn(),
 		uploadGalleryImage: vi.fn(),
 		deleteGalleryImage: vi.fn(),
@@ -101,7 +98,6 @@ describe("AdminPage (orchestrator)", () => {
 		vi.mocked(fetchRedirects).mockResolvedValue({ redirects: [] });
 		vi.mocked(saveMembers).mockResolvedValue({});
 		vi.mocked(saveAgenda).mockResolvedValue({});
-		vi.mocked(saveTranslations).mockResolvedValue({});
 		vi.mocked(fetchStats).mockResolvedValue({
 			qr: { totalScans: 0, topCode: null, codes: [] },
 			confetti: { bursts: 0 },
@@ -275,31 +271,6 @@ describe("AdminPage (orchestrator)", () => {
 		expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
 	});
 
-	it("forces re-login when a translations save throws an AuthError", async () => {
-		await renderAuthed();
-		await gotoView("translations", "admin.translations.title");
-
-		vi.mocked(saveTranslations).mockRejectedValueOnce(new AuthError());
-
-		fireEvent.click(
-			screen.getByRole("button", { name: /admin\.members\.save_cloud/ }),
-		);
-
-		await screen.findByText("admin.login.title");
-		expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
-	});
-
-	it("saves translations to the cloud", async () => {
-		await renderAuthed();
-		await gotoView("translations", "admin.translations.title");
-
-		fireEvent.click(
-			screen.getByRole("button", { name: /admin\.members\.save_cloud/ }),
-		);
-
-		await waitFor(() => expect(saveTranslations).toHaveBeenCalled());
-	});
-
 	it("forces re-login when a save throws an AuthError", async () => {
 		await renderAuthed();
 		await gotoView("agenda", "admin.agenda.new_button");
@@ -313,6 +284,16 @@ describe("AdminPage (orchestrator)", () => {
 		// The expired session logs the user out back to the LoginScreen.
 		await screen.findByText("admin.login.title");
 		expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+	});
+
+	it("shows an error with a retry when the data fails to load", async () => {
+		vi.mocked(fetchMembers).mockRejectedValueOnce(new Error("down"));
+		localStorage.setItem(TOKEN_KEY, "seed-token");
+		renderAdmin();
+
+		fireEvent.click(await screen.findByText("admin.retry"));
+
+		await screen.findByText("admin.landing.title");
 	});
 
 	it("logs out from the landing and clears the token", async () => {

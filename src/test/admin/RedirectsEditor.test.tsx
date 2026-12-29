@@ -427,3 +427,17 @@ describe("RedirectsEditor", () => {
 		).toBeInTheDocument();
 	});
 });
+
+describe("RedirectsEditor after a failed load", () => {
+	it("never saves, so the stored QR codes are not replaced", async () => {
+		fetchRedirectsMock.mockRejectedValueOnce(new Error("down"));
+		renderEditor();
+		await screen.findByText("admin.redirects.empty");
+
+		fireEvent.click(
+			screen.getByRole("button", { name: /admin\.members\.save_cloud/ }),
+		);
+
+		expect(saveRedirectsMock).not.toHaveBeenCalled();
+	});
+});

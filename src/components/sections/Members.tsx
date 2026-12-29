@@ -6,7 +6,9 @@ import { useData } from "@/context/DataContext";
 export function Members() {
 	const { t } = useTranslation();
 	const { data } = useData();
-	const sections: MembersSection[] = data?.members.sections || [];
+	const sections: MembersSection[] = (data?.members.sections || []).filter(
+		(section) => section.names.length > 0,
+	);
 
 	return (
 		<section id="leden" className="relative py-32">
@@ -46,7 +48,9 @@ export function Members() {
 								variant="red"
 								className="group-hover:text-pret-yellow mb-4 text-2xl transition-colors"
 							>
-								{t(`members.categories.${section.key}`)}
+								{t(`members.categories.${section.key}`, {
+									defaultValue: section.key,
+								})}
 							</Heading>
 							<ul className="space-y-2">
 								{section.names.map((name) => (

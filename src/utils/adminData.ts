@@ -1,7 +1,6 @@
 const BASE_API = "https://pretband-backend.vercel.app/api";
 const MEMBERS_URL = `${BASE_API}/members`;
 const AGENDA_URL = `${BASE_API}/agenda`;
-const TRANSLATIONS_URL = `${BASE_API}/translations`;
 const GALLERY_URL = `${BASE_API}/gallery`;
 const REDIRECTS_URL = `${BASE_API}/redirects`;
 const STATS_URL = `${BASE_API}/stats`;
@@ -125,32 +124,6 @@ export async function saveRedirects(token: string, data: RedirectsData) {
 	});
 	if (res.status === 401) throw new AuthError();
 	if (!res.ok) throw new Error("Could not save redirects");
-	return res.json();
-}
-
-export async function fetchTranslations(token?: string) {
-	const headers: Record<string, string> = {};
-	if (token) headers.Authorization = `Bearer ${token}`;
-	const res = await fetch(TRANSLATIONS_URL, { headers });
-	if (res.status === 401) throw new AuthError();
-	if (!res.ok) throw new Error("Could not fetch translations");
-	return res.json();
-}
-
-export async function saveTranslations(
-	token: string,
-	data: { nl: unknown; en: unknown },
-) {
-	const res = await fetch(TRANSLATIONS_URL, {
-		method: "PUT",
-		headers: {
-			"Content-Type": "application/json",
-			Authorization: `Bearer ${token}`,
-		},
-		body: JSON.stringify(data),
-	});
-	if (res.status === 401) throw new AuthError();
-	if (!res.ok) throw new Error("Could not save translations");
 	return res.json();
 }
 

@@ -73,6 +73,7 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 	const { showToast } = useToast();
 	const [rows, setRows] = useState<RedirectRow[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [syncing, setSyncing] = useState(false);
 	const [expanded, setExpanded] = useState<string | null>(null);
 	const [flash, setFlash] = useState(false);
@@ -87,6 +88,7 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 				setRows((data.redirects ?? []).map((r) => ({ ...r, key: makeKey() })));
 			} catch (err) {
 				console.error(err);
+				setLoadFailed(true);
 				showToast(
 					t("admin.redirects.load_error", "Failed to load QR codes"),
 					"error",
@@ -165,6 +167,14 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 
 	const handleSave = async () => {
 		if (!token) return;
+		// Saving replaces everything, so never save a list that failed to load.
+		if (loadFailed) {
+			showToast(
+				t("admin.redirects.load_error", "Failed to load QR codes"),
+				"error",
+			);
+			return;
+		}
 		const error = validate();
 		if (error) {
 			showToast(error, "error");

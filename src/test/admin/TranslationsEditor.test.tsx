@@ -24,18 +24,9 @@ const en: Record<string, unknown> = {
 const renderEditor = (
 	overrides: Partial<React.ComponentProps<typeof TranslationsEditor>> = {},
 ) => {
-	const onSave = vi.fn(overrides.onSave);
 	const onBack = vi.fn(overrides.onBack);
-	render(
-		<TranslationsEditor
-			nl={nl}
-			en={en}
-			onSave={onSave}
-			isSyncing={overrides.isSyncing ?? false}
-			onBack={onBack}
-		/>,
-	);
-	return { onSave, onBack };
+	render(<TranslationsEditor nl={nl} en={en} onBack={onBack} />);
+	return { onBack };
 };
 
 describe("TranslationsEditor", () => {
@@ -83,48 +74,6 @@ describe("TranslationsEditor", () => {
 		expect(screen.queryByDisplayValue("Beheer")).not.toBeInTheDocument();
 	});
 
-	it("edits a Dutch value and saves the unflattened result", () => {
-		vi.useFakeTimers();
-		const { onSave } = renderEditor();
-
-		fireEvent.click(screen.getByText("admin"));
-
-		const nlTitle = screen.getByDisplayValue("Beheer");
-		fireEvent.change(nlTitle, { target: { value: "Nieuwe titel" } });
-		expect(screen.getByDisplayValue("Nieuwe titel")).toBeInTheDocument();
-
-		fireEvent.click(screen.getByText("admin.members.save_cloud"));
-
-		expect(onSave).toHaveBeenCalledTimes(1);
-		const [savedNl, savedEn] = onSave.mock.calls[0];
-		expect(savedNl).toEqual({
-			admin: { title: "Nieuwe titel", save: "Opslaan" },
-			home: { welcome: "Welkom thuis" },
-		});
-		expect(savedEn).toEqual({
-			admin: { title: "Admin", save: "Save" },
-			home: { welcome: "Welcome home" },
-		});
-
-		// Flash resets after the timeout.
-		vi.runAllTimers();
-		vi.useRealTimers();
-	});
-
-	it("edits an English value", () => {
-		const { onSave } = renderEditor();
-
-		fireEvent.click(screen.getByText("home"));
-
-		const enWelcome = screen.getByDisplayValue("Welcome home");
-		fireEvent.change(enWelcome, { target: { value: "Hi there" } });
-
-		fireEvent.click(screen.getByText("admin.members.save_cloud"));
-
-		const [, savedEn] = onSave.mock.calls[0];
-		expect(savedEn).toMatchObject({ home: { welcome: "Hi there" } });
-	});
-
 	it("filters by search across key, nl and en values, auto-expanding matches", () => {
 		renderEditor();
 
@@ -160,12 +109,6 @@ describe("TranslationsEditor", () => {
 		const buttons = screen.getAllByRole("button");
 		fireEvent.click(buttons[0]);
 		expect(onBack).toHaveBeenCalledTimes(1);
-	});
-
-	it("disables the save button while syncing", () => {
-		renderEditor({ isSyncing: true });
-		const saving = screen.getByText("admin.landing.saving");
-		expect(saving.closest("button")).toBeDisabled();
 	});
 
 	describe("export", () => {

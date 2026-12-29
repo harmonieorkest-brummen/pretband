@@ -9,23 +9,18 @@ import { flatten, unflatten } from "@/utils/json";
 interface TranslationsEditorProps {
 	nl: Record<string, unknown>;
 	en: Record<string, unknown>;
-	onSave: (nl: Record<string, unknown>, en: Record<string, unknown>) => void;
-	isSyncing: boolean;
 	onBack: () => void;
 }
 
 export function TranslationsEditor({
 	nl,
 	en,
-	onSave,
-	isSyncing,
 	onBack,
 }: TranslationsEditorProps) {
 	const { t } = useTranslation();
 	const [flatNL, setFlatNL] = useState(() => flatten(nl));
 	const [flatEN, setFlatEN] = useState(() => flatten(en));
 	const [search, setSearch] = useState("");
-	const [flash, setFlash] = useState(false);
 
 	const keys = Object.keys(flatNL).filter(
 		(k) =>
@@ -40,12 +35,6 @@ export function TranslationsEditor({
 		} else {
 			setFlatEN((prev) => ({ ...prev, [key]: val }));
 		}
-	};
-
-	const handleSave = () => {
-		onSave(unflatten(flatNL), unflatten(flatEN));
-		setFlash(true);
-		setTimeout(() => setFlash(false), 2000);
 	};
 
 	const handleExport = () => {
@@ -80,9 +69,7 @@ export function TranslationsEditor({
 					count: Object.keys(flatNL).length,
 				})}
 				onBack={onBack}
-				onSave={handleSave}
-				isSyncing={isSyncing}
-				flash={flash}
+				hideSaveButton
 			>
 				<Button
 					variant="secondary"

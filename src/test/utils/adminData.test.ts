@@ -7,13 +7,11 @@ import {
 	fetchMembers,
 	fetchRedirects,
 	fetchStats,
-	fetchTranslations,
 	loadData,
 	persistData,
 	saveAgenda,
 	saveMembers,
 	saveRedirects,
-	saveTranslations,
 	trackEvent,
 	uploadGalleryImage,
 } from "@/utils/adminData";
@@ -21,7 +19,6 @@ import {
 const BASE_API = "https://pretband-backend.vercel.app/api";
 const MEMBERS_URL = `${BASE_API}/members`;
 const AGENDA_URL = `${BASE_API}/agenda`;
-const TRANSLATIONS_URL = `${BASE_API}/translations`;
 const GALLERY_URL = `${BASE_API}/gallery`;
 const REDIRECTS_URL = `${BASE_API}/redirects`;
 const STATS_URL = `${BASE_API}/stats`;
@@ -278,67 +275,6 @@ describe("saveRedirects", () => {
 		stubFetch(500);
 		await expect(saveRedirects("tok", { redirects: [] })).rejects.toThrow(
 			"Could not save redirects",
-		);
-	});
-});
-
-describe("fetchTranslations", () => {
-	it("GETs the translations URL with auth header", async () => {
-		const payload = { nl: {}, en: {} };
-		stubFetch(200, payload);
-		const result = await fetchTranslations("ttok");
-		expect(result).toEqual(payload);
-		const [url, init] = getFetchMock().mock.calls[0];
-		expect(url).toBe(TRANSLATIONS_URL);
-		expect(init.headers).toEqual({ Authorization: "Bearer ttok" });
-	});
-
-	it("omits Authorization when no token", async () => {
-		stubFetch(200, {});
-		await fetchTranslations();
-		expect(getFetchMock().mock.calls[0][1].headers).toEqual({});
-	});
-
-	it("throws AuthError on 401", async () => {
-		stubFetch(401);
-		await expect(fetchTranslations()).rejects.toBeInstanceOf(AuthError);
-	});
-
-	it("throws generic Error on 500", async () => {
-		stubFetch(500);
-		await expect(fetchTranslations()).rejects.toThrow(
-			"Could not fetch translations",
-		);
-	});
-});
-
-describe("saveTranslations", () => {
-	const data = { nl: { a: 1 }, en: { b: 2 } };
-
-	it("PUTs to the translations URL with JSON body and auth header", async () => {
-		stubFetch(200, { ok: true });
-		await saveTranslations("tok", data);
-		const [url, init] = getFetchMock().mock.calls[0];
-		expect(url).toBe(TRANSLATIONS_URL);
-		expect(init.method).toBe("PUT");
-		expect(init.headers).toEqual({
-			"Content-Type": "application/json",
-			Authorization: "Bearer tok",
-		});
-		expect(init.body).toBe(JSON.stringify(data));
-	});
-
-	it("throws AuthError on 401", async () => {
-		stubFetch(401);
-		await expect(saveTranslations("tok", data)).rejects.toBeInstanceOf(
-			AuthError,
-		);
-	});
-
-	it("throws generic Error on 500", async () => {
-		stubFetch(500);
-		await expect(saveTranslations("tok", data)).rejects.toThrow(
-			"Could not save translations",
 		);
 	});
 });

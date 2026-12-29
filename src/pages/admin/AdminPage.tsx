@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/atoms/Button";
 import { useData } from "@/context/DataContext";
 import { useToast } from "@/context/ToastContext";
 import en from "@/locales/en.json";
@@ -11,7 +12,6 @@ import {
 	persistData,
 	saveAgenda,
 	saveMembers,
-	saveTranslations,
 } from "@/utils/adminData";
 
 const AgendaEditor = lazy(() =>
@@ -52,7 +52,7 @@ export default function AdminPanel() {
 		localStorage.getItem("band_admin_token"),
 	);
 	const [view, setView] = useState("landing");
-	const { data: contextData, loading, refetch } = useData();
+	const { data: contextData, loading, error, refetch } = useData();
 	const [data, setData] = useState<SiteData | undefined>(contextData);
 	const [syncing, setSyncing] = useState(false);
 
@@ -113,34 +113,6 @@ export default function AdminPanel() {
 		}
 	};
 
-	const handleSaveTranslations = async (
-		nextNL: Record<string, unknown>,
-		nextEN: Record<string, unknown>,
-	) => {
-		if (!token) return;
-		setSyncing(true);
-		try {
-			await saveTranslations(token, { nl: nextNL, en: nextEN });
-			showToast(
-				t("admin.toasts.translations_success", "Vertalingen opgeslagen!"),
-				"success",
-			);
-		} catch (err) {
-			console.error(err);
-			if (err instanceof AuthError) {
-				showToast(
-					t("admin.toasts.session_expired", "Sessie verlopen, log opnieuw in"),
-					"error",
-				);
-				handleLogout();
-			} else {
-				showToast(t("admin.toasts.save_error"), "error");
-			}
-		} finally {
-			setSyncing(false);
-		}
-	};
-
 	const handleLogin = (t: string) => {
 		localStorage.setItem("band_admin_token", t);
 		setToken(t);
@@ -153,6 +125,19 @@ export default function AdminPanel() {
 	};
 
 	if (!token) return <LoginScreen onSuccess={handleLogin} />;
+
+	if (error && !loading && !data)
+		return (
+			<div
+				role="alert"
+				className="flex min-h-screen flex-col items-center justify-center gap-6"
+			>
+				<p className="text-white">{t("admin.load_error")}</p>
+				<Button variant="primary" size="sm" onClick={refetch}>
+					{t("admin.retry")}
+				</Button>
+			</div>
+		);
 
 	if (loading || !data)
 		return (
@@ -202,8 +187,6 @@ export default function AdminPanel() {
 					<TranslationsEditor
 						nl={nl}
 						en={en}
-						onSave={handleSaveTranslations}
-						isSyncing={syncing}
 						onBack={() => setView("landing")}
 					/>
 				)}

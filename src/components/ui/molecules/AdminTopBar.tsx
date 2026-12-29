@@ -8,9 +8,9 @@ type AdminTopBarProps = {
 	title: string;
 	stat: string;
 	onBack: () => void;
-	onSave: () => void;
-	isSyncing: boolean;
-	flash: boolean;
+	onSave?: () => void;
+	isSyncing?: boolean;
+	flash?: boolean;
 	addItem?: () => void;
 	addItemLabel?: string;
 	children?: React.ReactNode;
@@ -49,7 +49,7 @@ export const AdminTopBar = ({
 					{stat}
 				</div>
 			</div>
-			<SaveFlash visible={flash} />
+			<SaveFlash visible={!!flash} />
 			<div className="flex gap-2">
 				{children}
 				{!hideSaveButton && (
