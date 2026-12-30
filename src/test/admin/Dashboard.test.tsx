@@ -6,10 +6,13 @@ const { fetchStats } = vi.hoisted(() => ({ fetchStats: vi.fn() }));
 const { showToast } = vi.hoisted(() => ({ showToast: vi.fn() }));
 // A STABLE t (identity preserved across renders) — like real react-i18next —
 // so the load callback isn't recreated every render and the effect runs once.
-const { t } = vi.hoisted(() => ({ t: (key: string) => key }));
+const { t, i18n } = vi.hoisted(() => ({
+	t: (key: string) => key,
+	i18n: { language: "nl" },
+}));
 
 vi.mock("react-i18next", () => ({
-	useTranslation: () => ({ t }),
+	useTranslation: () => ({ t, i18n }),
 }));
 
 vi.mock("@/context/ToastContext", () => ({

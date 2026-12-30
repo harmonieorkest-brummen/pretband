@@ -44,12 +44,9 @@ export function LandingScreen({
 					{
 						key: "dashboard",
 						icon: "📊",
-						title: t("admin.landing.dashboard_title", "STATISTIEKEN"),
-						stat: t("admin.landing.dashboard_stat", "BEKIJK CIJFERS"),
-						desc: t(
-							"admin.landing.dashboard_desc",
-							"Bekijk QR-scans, confetti, contactberichten en verkeer.",
-						),
+						title: t("admin.landing.dashboard_title"),
+						stat: t("admin.landing.dashboard_stat"),
+						desc: t("admin.landing.dashboard_desc"),
 					},
 					{
 						key: "agenda",
@@ -73,22 +70,16 @@ export function LandingScreen({
 					{
 						key: "gallery",
 						icon: "🖼️",
-						title: t("admin.landing.gallery_title", "GALERIJ"),
-						stat: t("admin.landing.gallery_stat", "BEHEER AFBEELDINGEN"),
-						desc: t(
-							"admin.landing.gallery_desc",
-							"Upload en beheer afbeeldingen in de galerij.",
-						),
+						title: t("admin.landing.gallery_title"),
+						stat: t("admin.landing.gallery_stat"),
+						desc: t("admin.landing.gallery_desc"),
 					},
 					{
 						key: "redirects",
 						icon: "🔗",
-						title: t("admin.landing.redirects_title", "QR CODES"),
-						stat: t("admin.landing.redirects_stat", "BEHEER QR LINKS"),
-						desc: t(
-							"admin.landing.redirects_desc",
-							"Maak QR codes die je naar elke pagina of link kunt laten wijzen.",
-						),
+						title: t("admin.landing.redirects_title"),
+						stat: t("admin.landing.redirects_stat"),
+						desc: t("admin.landing.redirects_desc"),
 					},
 				].map((c) => (
 					<button

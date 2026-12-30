@@ -134,7 +134,10 @@
 			"redirects_title": "QR CODES",
 			"redirects_stat": "MANAGE QR LINKS",
 			"redirects_desc": "Create QR codes that can point to any page or link.",
-			"edit_button": "Edit →"
+			"edit_button": "Edit →",
+			"dashboard_title": "STATISTICS",
+			"dashboard_stat": "VIEW FIGURES",
+			"dashboard_desc": "See QR scans, confetti, contact messages and traffic."
 		},
 		"agenda": {
 			"title": "AGENDA",
@@ -248,6 +251,31 @@
 			"section": "Delete this section and all its names?",
 			"name": "Remove {{name}}?",
 			"redirect": "Delete this QR code? Printed codes will stop working."
+		},
+		"dashboard": {
+			"title": "Statistics",
+			"subtitle": "Website overview",
+			"refresh": "Refresh",
+			"load_error": "Could not load the statistics",
+			"empty": "No statistics available.",
+			"retry": "Try again",
+			"confetti": "Confetti fired",
+			"confetti_hint": "bursts since the start",
+			"contact": "Contact messages",
+			"contact_hint": "sent successfully",
+			"security_never": "never",
+			"failed_logins": "Failed logins (24h)",
+			"last_login": "Last login",
+			"traffic": "Website traffic",
+			"traffic_disconnected": "Not connected",
+			"traffic_hint": "Connect Google Analytics (GA4) in Vercel to see visitors.",
+			"visitors": "Visitors",
+			"pageviews": "Page views",
+			"qr_total": "Total QR scans",
+			"qr_top": "Most popular code",
+			"qr_scans": "{{count}} scans",
+			"qr_scans_one": "{{count}} scan",
+			"qr_empty": "No QR codes yet."
 		}
 	}
 }

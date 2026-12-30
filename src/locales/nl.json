@@ -134,7 +134,10 @@
 			"redirects_title": "QR CODES",
 			"redirects_stat": "BEHEER QR LINKS",
 			"redirects_desc": "Maak QR codes die je naar elke pagina of link kunt laten wijzen.",
-			"edit_button": "Bewerken"
+			"edit_button": "Bewerken",
+			"dashboard_title": "STATISTIEKEN",
+			"dashboard_stat": "BEKIJK CIJFERS",
+			"dashboard_desc": "Bekijk QR-scans, confetti, contactberichten en verkeer."
 		},
 		"agenda": {
 			"title": "AGENDA",
@@ -247,6 +250,31 @@
 			"section": "Deze sectie met alle namen verwijderen?",
 			"name": "{{name}} verwijderen?",
 			"redirect": "Deze QR-code verwijderen? Gedrukte codes werken daarna niet meer."
+		},
+		"dashboard": {
+			"title": "Statistieken",
+			"subtitle": "Overzicht van de website",
+			"refresh": "Vernieuwen",
+			"load_error": "Kon statistieken niet laden",
+			"empty": "Geen statistieken beschikbaar.",
+			"retry": "Opnieuw proberen",
+			"confetti": "Confetti afgevuurd",
+			"confetti_hint": "bursts sinds de start",
+			"contact": "Contactberichten",
+			"contact_hint": "succesvol verzonden",
+			"security_never": "nog nooit",
+			"failed_logins": "Mislukte logins (24u)",
+			"last_login": "Laatste login",
+			"traffic": "Websiteverkeer",
+			"traffic_disconnected": "Niet gekoppeld",
+			"traffic_hint": "Koppel Google Analytics (GA4) in Vercel om bezoekers te zien.",
+			"visitors": "Bezoekers",
+			"pageviews": "Paginaweergaven",
+			"qr_total": "QR-scans totaal",
+			"qr_top": "Populairste code",
+			"qr_scans": "{{count}} scans",
+			"qr_scans_one": "{{count}} scan",
+			"qr_empty": "Nog geen QR-codes aangemaakt."
 		}
 	}
 }
