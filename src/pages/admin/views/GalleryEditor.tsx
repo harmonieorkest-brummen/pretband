@@ -177,7 +177,6 @@ export function GalleryEditor({ onBack, onLogout }: GalleryEditorProps) {
 				onBack={onBack}
 				onSave={() => {}}
 				isSyncing={uploading}
-				flash={false}
 				hideSaveButton={true}
 			/>
 
@@ -230,12 +229,13 @@ export function GalleryEditor({ onBack, onLogout }: GalleryEditorProps) {
 								alt={t("admin.gallery.image_alt")}
 								className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
 							/>
-							<div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+							<div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:bg-transparent pointer-coarse:opacity-100">
 								<button
 									type="button"
 									onClick={() => handleDelete(url)}
 									className="bg-pret-red rounded-full p-3 text-white transition-transform hover:scale-110"
 									title={t("admin.gallery.delete", "Delete Image")}
+									aria-label={t("admin.gallery.delete")}
 								>
 									<Trash size={20} />
 								</button>

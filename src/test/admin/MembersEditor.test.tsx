@@ -106,7 +106,7 @@ describe("MembersEditor", () => {
 		const sections = lastSections(onChange);
 		expect(sections).toHaveLength(3);
 		expect(sections[2].names).toEqual([]);
-		expect(sections[2].key).toMatch(/^sectie_\d+$/);
+		expect(sections[2].key).toBe("");
 	});
 
 	it("deletes a section via the delete button", () => {

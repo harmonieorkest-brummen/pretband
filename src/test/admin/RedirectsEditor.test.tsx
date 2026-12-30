@@ -154,7 +154,7 @@ describe("RedirectsEditor", () => {
 			"admin.redirects.fields.slug",
 		) as HTMLInputElement;
 		fireEvent.change(slugInput, { target: { value: "Summer Flyer!!" } });
-		expect(slugInput.value).toBe("summer-flyer");
+		expect(slugInput.value).toBe("summer-flyer-");
 
 		// Encoded URL uses the qr base + sanitized slug.
 		expect(
@@ -439,5 +439,19 @@ describe("RedirectsEditor after a failed load", () => {
 		);
 
 		expect(saveRedirectsMock).not.toHaveBeenCalled();
+	});
+});
+
+describe("RedirectsEditor code names", () => {
+	it("accepts a hyphen typed one key at a time", async () => {
+		renderEditor();
+		fireEvent.click(await screen.findByText("admin.redirects.new_button"));
+		const input = screen.getByPlaceholderText("flyer") as HTMLInputElement;
+
+		for (const c of "zomer-actie") {
+			fireEvent.change(input, { target: { value: input.value + c } });
+		}
+
+		expect(input.value).toBe("zomer-actie");
 	});
 });

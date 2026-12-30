@@ -1,16 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/atoms/Button";
 import { Heading } from "@/components/ui/atoms/Heading";
-import en from "@/locales/en.json";
 
 interface LandingScreenProps {
 	data: SiteData;
+	unsaved?: Record<string, boolean>;
 	onSelect: (view: string) => void;
 	onLogout: () => void;
 }
 
 export function LandingScreen({
 	data,
+	unsaved,
 	onSelect,
 	onLogout,
 }: LandingScreenProps) {
@@ -70,22 +71,6 @@ export function LandingScreen({
 						desc: t("admin.landing.members_desc"),
 					},
 					{
-						key: "translations",
-						icon: "🌐",
-						title: t("admin.landing.translations_title", "VERTALINGEN"),
-						stat: t("admin.translations.stat", {
-							count: Object.values(en).reduce(
-								(a, v) =>
-									a + (typeof v === "object" ? Object.keys(v).length : 1),
-								0,
-							),
-						}),
-						desc: t(
-							"admin.landing.translations_desc",
-							"Beheer de teksten van de website in alle talen.",
-						),
-					},
-					{
 						key: "gallery",
 						icon: "🖼️",
 						title: t("admin.landing.gallery_title", "GALERIJ"),
@@ -123,6 +108,11 @@ export function LandingScreen({
 						</Heading>
 						<div className="text-pret-red mb-4 text-sm font-bold tracking-[1.5px] uppercase">
 							{c.stat}
+							{unsaved?.[c.key] && (
+								<span className="text-pret-yellow block">
+									{t("admin.unsaved")}
+								</span>
+							)}
 						</div>
 						<p className="text-lg leading-relaxed text-white/60">{c.desc}</p>
 						<div className="font-display text-pret-yellow mt-8 text-sm font-bold tracking-widest uppercase transition-transform group-hover:translate-x-2">

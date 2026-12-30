@@ -111,7 +111,9 @@
 			"subtitle": "Band Admin Paneel",
 			"password_label": "Wachtwoord",
 			"password_error": "Onjuist wachtwoord",
-			"login_button": "Inloggen"
+			"login_button": "Inloggen",
+			"too_many_attempts": "Te veel pogingen. Probeer het over 15 minuten opnieuw.",
+			"server_error": "Inloggen lukt nu niet. Probeer het later opnieuw."
 		},
 		"landing": {
 			"title": "BEHEER PANEEL",
@@ -164,14 +166,17 @@
 			"no_members": "Nog geen leden",
 			"add_name_placeholder": "Naam toevoegen…",
 			"delete_section": "Verwijder sectie",
-			"remove_aria": "Verwijder {{name}}"
+			"remove_aria": "Verwijder {{name}}",
+			"section_name": "Sectienaam",
+			"add_name": "Naam toevoegen",
+			"invalid_names": "Geef elke sectie een eigen naam.",
+			"section_stat_one": "{{count}} lid"
 		},
 		"toasts": {
 			"session_expired": "Sessie verlopen, log opnieuw in",
 			"members_success": "Leden opgeslagen in de cloud!",
 			"agenda_success": "Agenda opgeslagen in de cloud!",
 			"all_success": "Alles opgeslagen in de cloud!",
-			"translations_success": "Vertalingen opgeslagen in de cloud!",
 			"redirects_success": "QR codes opgeslagen in de cloud!",
 			"save_error": "Opslaan mislukt."
 		},
@@ -231,15 +236,17 @@
 			"load_error": "QR codes laden mislukt",
 			"invalid_slug": "Ongeldige naam \"{{slug}}\": gebruik alleen kleine letters, cijfers en streepjes.",
 			"duplicate_slug": "Dubbele naam \"{{slug}}\".",
-			"invalid_url": "\"{{slug}}\" heeft een volledige bestemmings-URL nodig die begint met https://"
+			"invalid_url": "\"{{slug}}\" heeft een volledige bestemmings-URL nodig die begint met https://",
+			"rename_warning": "Let op: gedrukte codes met /{{slug}} werken niet meer als je de naam wijzigt."
 		},
-		"translations": {
-			"title": "VERTALINGEN",
-			"stat": "{{count}} sleutels",
-			"search_placeholder": "Zoek op sleutel of tekst...",
-			"no_results": "Geen vertalingen gevonden",
-			"expand_all": "Alles uitklappen",
-			"collapse_all": "Alles inklappen"
+		"back": "Terug",
+		"unsaved": "Niet opgeslagen",
+		"confirm": {
+			"logout": "Je hebt niet-opgeslagen wijzigingen. Toch uitloggen? Ze gaan dan verloren.",
+			"event": "Dit evenement verwijderen?",
+			"section": "Deze sectie met alle namen verwijderen?",
+			"name": "{{name}} verwijderen?",
+			"redirect": "Deze QR-code verwijderen? Gedrukte codes werken daarna niet meer."
 		}
 	}
 }

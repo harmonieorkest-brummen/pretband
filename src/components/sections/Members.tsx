@@ -49,7 +49,7 @@ export function Members() {
 								className="group-hover:text-pret-yellow mb-4 text-2xl transition-colors"
 							>
 								{t(`members.categories.${section.key}`, {
-									defaultValue: section.key,
+									defaultValue: section.key.replace(/_/g, " "),
 								})}
 							</Heading>
 							<ul className="space-y-2">

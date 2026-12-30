@@ -11,7 +11,7 @@ export function LoginScreen({
 }) {
 	const { t } = useTranslation();
 	const [val, setVal] = useState("");
-	const [err, setErr] = useState(false);
+	const [err, setErr] = useState("");
 	const [shake, setShake] = useState(false);
 	const [loading, setLoading] = useState(false);
 
@@ -19,7 +19,7 @@ export function LoginScreen({
 		event?.preventDefault();
 		if (!val) return;
 		setLoading(true);
-		setErr(false);
+		setErr("");
 
 		try {
 			const res = await fetch("https://pretband-backend.vercel.app/api/auth", {
@@ -28,16 +28,30 @@ export function LoginScreen({
 				body: JSON.stringify({ password: val }),
 			});
 
-			if (!res.ok) throw new Error("Unauthorized");
+			if (!res.ok) {
+				throw new Error(
+					res.status === 401
+						? "password_error"
+						: res.status === 429
+							? "too_many_attempts"
+							: "server_error",
+				);
+			}
 
 			const data = await res.json();
 			onSuccess(data.token || "authenticated");
-		} catch {
-			setErr(true);
+		} catch (error) {
+			const code = error instanceof Error ? error.message : "";
+			setErr(
+				["password_error", "too_many_attempts"].includes(code)
+					? code
+					: "server_error",
+			);
 			setShake(true);
 			setVal("");
+			// Only the typo message fades; the others stay until the next attempt.
+			if (code === "password_error") setTimeout(() => setErr(""), 2000);
 			setTimeout(() => setShake(false), 480);
-			setTimeout(() => setErr(false), 2000);
 		} finally {
 			setLoading(false);
 		}
@@ -71,9 +85,10 @@ export function LoginScreen({
 						className={`text-center text-2xl tracking-[6px] ${err ? "border-pret-red text-pret-red" : ""}`}
 					/>
 					<div
-						className={`text-pret-red mt-2 h-6 text-sm transition-opacity ${err ? "opacity-100" : "opacity-0"}`}
+						role="alert"
+						className={`text-pret-red mt-2 min-h-6 text-sm transition-opacity ${err ? "opacity-100" : "opacity-0"}`}
 					>
-						{t("admin.login.password_error")}
+						{err && t(`admin.login.${err}`)}
 					</div>
 
 					<Button

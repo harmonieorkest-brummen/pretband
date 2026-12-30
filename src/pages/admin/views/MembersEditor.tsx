@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/atoms/Button";
 import { Heading } from "@/components/ui/atoms/Heading";
 import { Input } from "@/components/ui/atoms/Input";
 import { AdminTopBar } from "@/components/ui/molecules/AdminTopBar";
+import nl from "@/locales/nl.json";
 
 interface MembersEditorProps {
 	data: SiteData;
@@ -13,6 +14,7 @@ interface MembersEditorProps {
 	onSave: () => void;
 	isSyncing: boolean;
 	onBack: () => void;
+	unsaved?: boolean;
 }
 
 export function MembersEditor({
@@ -21,26 +23,28 @@ export function MembersEditor({
 	onSave,
 	isSyncing,
 	onBack,
+	unsaved,
 }: MembersEditorProps) {
 	const { t } = useTranslation();
 	const [sections, setSections] = useState(data.members.sections);
 	const [newNames, setNewNames] = useState<Record<number, string>>({});
-	const [flash, setFlash] = useState(false);
 
 	const commit = (next: MembersSection[]) => {
 		setSections(next);
 		onChange({ ...data, members: { ...data.members, sections: next } });
-		setFlash(true);
-		setTimeout(() => setFlash(false), 1600);
 	};
 
 	const updateKey = (i: number, v: string) =>
 		commit(
 			sections.map((s: MembersSection, j: number) =>
-				j === i ? { ...s, key: v } : s,
+				j === i
+					? // Keys may not contain spaces or Redis pattern characters.
+						{ ...s, key: v.replace(/[:*?[\]\\]/g, "").replace(/\s/g, "_") }
+					: s,
 			),
 		);
 	const removeName = (si: number, ni: number) =>
+		window.confirm(t("admin.confirm.name", { name: sections[si].names[ni] })) &&
 		commit(
 			sections.map((s: MembersSection, j: number) =>
 				j === si
@@ -49,9 +53,9 @@ export function MembersEditor({
 			),
 		);
 	const deleteSection = (i: number) =>
+		window.confirm(t("admin.confirm.section")) &&
 		commit(sections.filter((_: MembersSection, j: number) => j !== i));
-	const addSection = () =>
-		commit([...sections, { key: `sectie_${Date.now()}`, names: [] }]);
+	const addSection = () => commit([...sections, { key: "", names: [] }]);
 
 	const addName = (si: number) => {
 		const n = (newNames[si] || "").trim();
@@ -81,7 +85,7 @@ export function MembersEditor({
 				onBack={onBack}
 				onSave={onSave}
 				isSyncing={isSyncing}
-				flash={flash}
+				unsaved={unsaved}
 				addItem={addSection}
 				addItemLabel={t("admin.members.new_section")}
 			/>
@@ -97,18 +101,22 @@ export function MembersEditor({
 						>
 							<div className="mb-8 flex flex-col gap-6 md:flex-row md:items-center">
 								<div className="flex-1">
-									<Input
-										id={`section-key-${si}`}
-										label={t("admin.members.section_key")}
-										value={sec.key}
-										onChange={(e) => updateKey(si, e.target.value)}
-										placeholder="section_key"
-									/>
+									{sec.key in nl.members.categories ? (
+										// Built-in sections take their name from the translations.
+										<Heading level={3} variant="yellow" className="text-3xl">
+											{t(`members.categories.${sec.key}`)}
+										</Heading>
+									) : (
+										<Input
+											id={`section-key-${si}`}
+											label={t("admin.members.section_name")}
+											value={sec.key.replace(/_/g, " ")}
+											onChange={(e) => updateKey(si, e.target.value)}
+											placeholder={t("admin.members.section_name")}
+										/>
+									)}
 								</div>
 								<div className="md:text-right">
-									<Heading level={3} variant="yellow" className="text-3xl">
-										{sec.key.replace(/_/g, " ")}
-									</Heading>
 									<div className="mt-2 text-xs tracking-widest text-white/60 uppercase">
 										{t("admin.members.section_stat", {
 											count: sec.names.length,
@@ -161,6 +169,7 @@ export function MembersEditor({
 										variant="outline"
 										onClick={() => addName(si)}
 										className="flex h-auto items-center justify-center rounded-l-none px-4"
+										aria-label={t("admin.members.add_name")}
 									>
 										<Plus />
 									</Button>

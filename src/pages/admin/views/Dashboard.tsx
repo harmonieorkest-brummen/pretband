@@ -198,7 +198,6 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 				onBack={onBack}
 				onSave={() => {}}
 				isSyncing={false}
-				flash={false}
 				hideSaveButton
 			>
 				<Button

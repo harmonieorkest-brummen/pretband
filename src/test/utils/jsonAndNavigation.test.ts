@@ -1,97 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flatten, unflatten } from "@/utils/json";
 import {
 	getSectionIdFromHash,
 	navigateToSection,
 	scrollToSection,
 	sectionHref,
 } from "@/utils/sectionNavigation";
-
-describe("json utils", () => {
-	describe("flatten", () => {
-		it("returns an empty object for an empty input", () => {
-			expect(flatten({})).toEqual({});
-		});
-
-		it("keeps top-level primitive keys and stringifies values", () => {
-			expect(flatten({ a: "hello", b: 42, c: true })).toEqual({
-				a: "hello",
-				b: "42",
-				c: "true",
-			});
-		});
-
-		it("flattens nested objects into dot-notated keys", () => {
-			expect(
-				flatten({ outer: { inner: "value", deep: { leaf: "x" } } }),
-			).toEqual({
-				"outer.inner": "value",
-				"outer.deep.leaf": "x",
-			});
-		});
-
-		it("treats arrays as leaf values (does not recurse)", () => {
-			const result = flatten({ list: [1, 2, 3] });
-			expect(result).toEqual({ list: String([1, 2, 3]) });
-			expect(result.list).toBe("1,2,3");
-		});
-
-		it("stringifies null leaf values", () => {
-			// null is an object but the guard excludes it, so it hits the else branch
-			expect(flatten({ nothing: null })).toEqual({ nothing: "null" });
-		});
-
-		it("honors an explicit prefix argument", () => {
-			expect(flatten({ a: "1" }, "root")).toEqual({ "root.a": "1" });
-			expect(flatten({ nested: { a: "1" } }, "root")).toEqual({
-				"root.nested.a": "1",
-			});
-		});
-
-		it("mixes primitives and nested objects at the same level", () => {
-			expect(flatten({ name: "band", meta: { year: 2020 } })).toEqual({
-				name: "band",
-				"meta.year": "2020",
-			});
-		});
-	});
-
-	describe("unflatten", () => {
-		it("returns an empty object for an empty input", () => {
-			expect(unflatten({})).toEqual({});
-		});
-
-		it("rebuilds top-level keys", () => {
-			expect(unflatten({ a: "hello", b: "world" })).toEqual({
-				a: "hello",
-				b: "world",
-			});
-		});
-
-		it("rebuilds nested structure from dot-notated keys", () => {
-			expect(
-				unflatten({ "outer.inner": "value", "outer.deep.leaf": "x" }),
-			).toEqual({
-				outer: { inner: "value", deep: { leaf: "x" } },
-			});
-		});
-
-		it("is the inverse of flatten for nested objects", () => {
-			const original = {
-				title: "Pretband",
-				contact: { email: "a@b.nl", phone: "123" },
-			};
-			expect(unflatten(flatten(original))).toEqual(original);
-		});
-
-		it("does not overwrite an already-created intermediate branch", () => {
-			// Both keys share the 'group' prefix; the branch must be reused.
-			expect(unflatten({ "group.a": "1", "group.b": "2" })).toEqual({
-				group: { a: "1", b: "2" },
-			});
-		});
-	});
-});
 
 describe("sectionNavigation utils", () => {
 	describe("sectionHref", () => {

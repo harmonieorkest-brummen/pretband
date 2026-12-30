@@ -111,7 +111,9 @@
 			"subtitle": "Band Admin Panel",
 			"password_label": "Password",
 			"password_error": "Incorrect password",
-			"login_button": "Login →"
+			"login_button": "Login →",
+			"too_many_attempts": "Too many attempts. Try again in 15 minutes.",
+			"server_error": "Cannot log in right now. Try again later."
 		},
 		"landing": {
 			"title": "ADMIN PANEL",
@@ -165,14 +167,17 @@
 			"add_name_placeholder": "Add name...",
 			"add_button": "Add",
 			"delete_section": "Section",
-			"remove_aria": "Remove {{name}}"
+			"remove_aria": "Remove {{name}}",
+			"section_name": "Section name",
+			"add_name": "Add name",
+			"invalid_names": "Give every section its own name.",
+			"section_stat_one": "{{count}} member"
 		},
 		"toasts": {
 			"session_expired": "Session expired, please log in again",
 			"members_success": "Members saved to the cloud!",
 			"agenda_success": "Agenda saved to the cloud!",
 			"all_success": "Everything saved to the cloud!",
-			"translations_success": "Translations saved to the cloud!",
 			"redirects_success": "QR codes saved to the cloud!",
 			"save_error": "Save failed."
 		},
@@ -232,15 +237,17 @@
 			"load_error": "Failed to load QR codes",
 			"invalid_slug": "Invalid name \"{{slug}}\": use only lowercase letters, numbers and dashes.",
 			"duplicate_slug": "Duplicate name \"{{slug}}\".",
-			"invalid_url": "\"{{slug}}\" needs a full destination URL starting with https://"
+			"invalid_url": "\"{{slug}}\" needs a full destination URL starting with https://",
+			"rename_warning": "Warning: printed codes with /{{slug}} stop working if you change the name."
 		},
-		"translations": {
-			"title": "TRANSLATIONS",
-			"stat": "{{count}} keys",
-			"search_placeholder": "Search by key or text...",
-			"no_results": "No translations found",
-			"expand_all": "Expand all",
-			"collapse_all": "Collapse all"
+		"back": "Back",
+		"unsaved": "Not saved",
+		"confirm": {
+			"logout": "You have unsaved changes. Log out anyway? They will be lost.",
+			"event": "Delete this event?",
+			"section": "Delete this section and all its names?",
+			"name": "Remove {{name}}?",
+			"redirect": "Delete this QR code? Printed codes will stop working."
 		}
 	}
 }

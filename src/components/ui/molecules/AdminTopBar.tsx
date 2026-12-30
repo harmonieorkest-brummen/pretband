@@ -2,7 +2,6 @@ import { ArrowBigLeft, Plus, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
-import { SaveFlash } from "../atoms/SaveFlash";
 
 type AdminTopBarProps = {
 	title: string;
@@ -10,7 +9,7 @@ type AdminTopBarProps = {
 	onBack: () => void;
 	onSave?: () => void;
 	isSyncing?: boolean;
-	flash?: boolean;
+	unsaved?: boolean;
 	addItem?: () => void;
 	addItemLabel?: string;
 	children?: React.ReactNode;
@@ -23,7 +22,7 @@ export const AdminTopBar = ({
 	onBack,
 	onSave,
 	isSyncing,
-	flash,
+	unsaved,
 	addItem,
 	addItemLabel,
 	children,
@@ -38,6 +37,7 @@ export const AdminTopBar = ({
 				variant="ghost"
 				size="sm"
 				onClick={onBack}
+				aria-label={t("admin.back")}
 			>
 				<ArrowBigLeft />
 			</Button>
@@ -49,7 +49,11 @@ export const AdminTopBar = ({
 					{stat}
 				</div>
 			</div>
-			<SaveFlash visible={!!flash} />
+			{unsaved && (
+				<output className="text-pret-yellow text-sm font-bold">
+					{t("admin.unsaved")}
+				</output>
+			)}
 			<div className="flex gap-2">
 				{children}
 				{!hideSaveButton && (

@@ -27,7 +27,6 @@ const SECTION_KEYS = [
 	"dashboard",
 	"agenda",
 	"members",
-	"translations",
 	"gallery",
 	"redirects",
 ] as const;
@@ -36,7 +35,6 @@ const TITLE_KEYS = [
 	"admin.landing.dashboard_title",
 	"admin.landing.agenda_title",
 	"admin.landing.members_title",
-	"admin.landing.translations_title",
 	"admin.landing.gallery_title",
 	"admin.landing.redirects_title",
 ];
@@ -65,19 +63,19 @@ describe("LandingScreen", () => {
 		expect(screen.getByText("admin.landing.logout")).toBeInTheDocument();
 	});
 
-	it("renders all five admin section tiles with titles and edit labels", () => {
+	it("renders all admin section tiles with titles and edit labels", () => {
 		renderScreen();
 		for (const title of TITLE_KEYS) {
 			expect(screen.getByText(title)).toBeInTheDocument();
 		}
 		// One "edit" label per tile.
-		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(6);
+		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(5);
 	});
 
 	it("renders one clickable button per section plus the logout button", () => {
 		renderScreen();
-		// 6 tiles + 1 logout button.
-		expect(screen.getAllByRole("button")).toHaveLength(7);
+		// 5 tiles + 1 logout button.
+		expect(screen.getAllByRole("button")).toHaveLength(6);
 	});
 
 	it("invokes onSelect with the correct key when each tile is clicked", () => {
@@ -89,7 +87,6 @@ describe("LandingScreen", () => {
 				dashboard: "admin.landing.dashboard_title",
 				agenda: "admin.landing.agenda_title",
 				members: "admin.landing.members_title",
-				translations: "admin.landing.translations_title",
 				gallery: "admin.landing.gallery_title",
 				redirects: "admin.landing.redirects_title",
 			}[key];
@@ -141,7 +138,7 @@ describe("LandingScreen", () => {
 		};
 		renderScreen({ data: emptyData });
 		// Still renders all tiles with empty aggregates.
-		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(6);
+		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(5);
 		expect(screen.getByText("admin.landing.title")).toBeInTheDocument();
 	});
 });

@@ -21,6 +21,7 @@ interface AgendaEditorProps {
 	onSave: () => void;
 	isSyncing: boolean;
 	onBack: () => void;
+	unsaved?: boolean;
 }
 
 export function AgendaEditor({
@@ -29,17 +30,15 @@ export function AgendaEditor({
 	onSave,
 	isSyncing,
 	onBack,
+	unsaved,
 }: AgendaEditorProps) {
 	const { t } = useTranslation();
 	const [events, setEvents] = useState(data.agenda.events);
 	const [expanded, setExpanded] = useState<number | null>(null);
-	const [flash, setFlash] = useState(false);
 
 	const commit = (next: AgendaEvent[]) => {
 		setEvents(next);
 		onChange({ ...data, agenda: { ...data.agenda, events: next } });
-		setFlash(true);
-		setTimeout(() => setFlash(false), 1600);
 	};
 
 	const updateEvent = (idx: number, field: string, val: string) => {
@@ -53,6 +52,7 @@ export function AgendaEditor({
 	};
 
 	const deleteEvent = (idx: number) => {
+		if (!window.confirm(t("admin.confirm.event"))) return;
 		commit(events.filter((_: AgendaEvent, i: number) => i !== idx));
 		setExpanded((p) => (p === idx ? null : p !== null && p > idx ? p - 1 : p));
 	};
@@ -89,7 +89,7 @@ export function AgendaEditor({
 				onBack={onBack}
 				onSave={onSave}
 				isSyncing={isSyncing}
-				flash={flash}
+				unsaved={unsaved}
 				addItem={addEvent}
 				addItemLabel={t("admin.agenda.new_button")}
 			/>
@@ -108,9 +108,7 @@ export function AgendaEditor({
 					const isMissingDate = ev.date.trim() === "";
 
 					return (
-						// The id is editable: keying on it would drop focus on every keystroke.
-						// biome-ignore lint/suspicious/noArrayIndexKey: see above
-						<div key={idx} className="animate-fade-in">
+						<div key={ev.id} className="animate-fade-in">
 							<button
 								type="button"
 								onClick={() => setExpanded(open ? null : idx)}
@@ -163,17 +161,6 @@ export function AgendaEditor({
 											</p>
 										</div>
 									)}
-
-									<div className="mb-6">
-										<Input
-											id={`id-${idx}`}
-											label={t("admin.agenda.fields.id")}
-											value={ev.id}
-											onChange={(e) => updateEvent(idx, "id", e.target.value)}
-											placeholder="event_id_lowercase"
-											required
-										/>
-									</div>
 
 									{AGENDA_FIELDS.map(({ field, type }) => (
 										<div key={field} className="mb-5">
