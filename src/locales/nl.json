@@ -167,12 +167,34 @@
 			"remove_aria": "Verwijder {{name}}"
 		},
 		"toasts": {
+			"session_expired": "Sessie verlopen, log opnieuw in",
 			"members_success": "Leden opgeslagen in de cloud!",
 			"agenda_success": "Agenda opgeslagen in de cloud!",
 			"all_success": "Alles opgeslagen in de cloud!",
 			"translations_success": "Vertalingen opgeslagen in de cloud!",
 			"redirects_success": "QR codes opgeslagen in de cloud!",
 			"save_error": "Opslaan mislukt."
+		},
+		"gallery": {
+			"title": "Galerij",
+			"stat": "{{count}} afbeeldingen",
+			"stat_one": "{{count}} afbeelding",
+			"upload_title": "Afbeeldingen uploaden",
+			"upload_desc": "Selecteer PNG-, JPG-, WEBP- of AVIF-bestanden. Afbeeldingen worden automatisch geoptimaliseerd.",
+			"select_files": "Bestanden kiezen",
+			"uploading_btn": "Uploaden...",
+			"optimizing": "Afbeelding optimaliseren...",
+			"uploading": "Uploaden...",
+			"upload_success": "Afbeelding geüpload",
+			"upload_error": "Uploaden mislukt",
+			"unsupported_type": "Bestandstype niet ondersteund: ",
+			"load_error": "Galerij laden mislukt",
+			"delete": "Afbeelding verwijderen",
+			"confirm_delete": "Weet je zeker dat je deze afbeelding wilt verwijderen?",
+			"delete_success": "Afbeelding verwijderd",
+			"delete_error": "Verwijderen mislukt",
+			"empty": "Nog geen afbeeldingen in de galerij.",
+			"image_alt": "Galerijfoto"
 		},
 		"redirects": {
 			"title": "QR CODES",
