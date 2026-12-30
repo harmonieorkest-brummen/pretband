@@ -104,9 +104,11 @@ describe("GalleryEditor", () => {
 		renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(2),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(2),
 		);
-		const imgs = screen.getAllByAltText("Gallery item") as HTMLImageElement[];
+		const imgs = screen.getAllByAltText(
+			"admin.gallery.image_alt",
+		) as HTMLImageElement[];
 		expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
 			"https://cdn/a.jpg",
 			"https://cdn/b.jpg",
@@ -141,7 +143,7 @@ describe("GalleryEditor", () => {
 		const { container } = renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 
 		const input = getFileInput(container);
@@ -166,9 +168,11 @@ describe("GalleryEditor", () => {
 		);
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(2),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(2),
 		);
-		const imgs = screen.getAllByAltText("Gallery item") as HTMLImageElement[];
+		const imgs = screen.getAllByAltText(
+			"admin.gallery.image_alt",
+		) as HTMLImageElement[];
 		expect(imgs[0].getAttribute("src")).toBe("https://cdn/new.jpg");
 		expect(showToastMock).toHaveBeenCalledWith(
 			"admin.gallery.upload_success",
@@ -275,7 +279,7 @@ describe("GalleryEditor", () => {
 		renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(2),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(2),
 		);
 
 		fireEvent.click(screen.getAllByTitle("admin.gallery.delete")[0]);
@@ -287,7 +291,7 @@ describe("GalleryEditor", () => {
 			),
 		);
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 		expect(showToastMock).toHaveBeenCalledWith(
 			"admin.gallery.delete_success",
@@ -302,7 +306,7 @@ describe("GalleryEditor", () => {
 		renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 
 		fireEvent.click(screen.getByTitle("admin.gallery.delete"));
@@ -317,7 +321,7 @@ describe("GalleryEditor", () => {
 		const { onLogout } = renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 		fireEvent.click(screen.getByTitle("admin.gallery.delete"));
 
@@ -336,7 +340,7 @@ describe("GalleryEditor", () => {
 		const { onLogout } = renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 		fireEvent.click(screen.getByTitle("admin.gallery.delete"));
 
@@ -357,7 +361,7 @@ describe("GalleryEditor", () => {
 		renderEditor();
 
 		await waitFor(() =>
-			expect(screen.getAllByAltText("Gallery item")).toHaveLength(1),
+			expect(screen.getAllByAltText("admin.gallery.image_alt")).toHaveLength(1),
 		);
 		fireEvent.click(screen.getByTitle("admin.gallery.delete"));
 
