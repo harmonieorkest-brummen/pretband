@@ -111,7 +111,9 @@
 			"subtitle": "Band Admin Panel",
 			"password_label": "Password",
 			"password_error": "Incorrect password",
-			"login_button": "Login →"
+			"login_button": "Login →",
+			"too_many_attempts": "Too many attempts. Try again in 15 minutes.",
+			"server_error": "Cannot log in right now. Try again later."
 		},
 		"landing": {
 			"title": "ADMIN PANEL",
@@ -132,7 +134,10 @@
 			"redirects_title": "QR CODES",
 			"redirects_stat": "MANAGE QR LINKS",
 			"redirects_desc": "Create QR codes that can point to any page or link.",
-			"edit_button": "Edit →"
+			"edit_button": "Edit →",
+			"dashboard_title": "STATISTICS",
+			"dashboard_stat": "VIEW FIGURES",
+			"dashboard_desc": "See QR scans, confetti, contact messages and traffic."
 		},
 		"agenda": {
 			"title": "AGENDA",
@@ -165,14 +170,17 @@
 			"add_name_placeholder": "Add name...",
 			"add_button": "Add",
 			"delete_section": "Section",
-			"remove_aria": "Remove {{name}}"
+			"remove_aria": "Remove {{name}}",
+			"section_name": "Section name",
+			"add_name": "Add name",
+			"invalid_names": "Give every section its own name.",
+			"section_stat_one": "{{count}} member"
 		},
 		"toasts": {
 			"session_expired": "Session expired, please log in again",
 			"members_success": "Members saved to the cloud!",
 			"agenda_success": "Agenda saved to the cloud!",
 			"all_success": "Everything saved to the cloud!",
-			"translations_success": "Translations saved to the cloud!",
 			"redirects_success": "QR codes saved to the cloud!",
 			"save_error": "Save failed."
 		},
@@ -232,15 +240,42 @@
 			"load_error": "Failed to load QR codes",
 			"invalid_slug": "Invalid name \"{{slug}}\": use only lowercase letters, numbers and dashes.",
 			"duplicate_slug": "Duplicate name \"{{slug}}\".",
-			"invalid_url": "\"{{slug}}\" needs a full destination URL starting with https://"
+			"invalid_url": "\"{{slug}}\" needs a full destination URL starting with https://",
+			"rename_warning": "Warning: printed codes with /{{slug}} stop working if you change the name."
 		},
-		"translations": {
-			"title": "TRANSLATIONS",
-			"stat": "{{count}} keys",
-			"search_placeholder": "Search by key or text...",
-			"no_results": "No translations found",
-			"expand_all": "Expand all",
-			"collapse_all": "Collapse all"
+		"back": "Back",
+		"unsaved": "Not saved",
+		"confirm": {
+			"logout": "You have unsaved changes. Log out anyway? They will be lost.",
+			"event": "Delete this event?",
+			"section": "Delete this section and all its names?",
+			"name": "Remove {{name}}?",
+			"redirect": "Delete this QR code? Printed codes will stop working."
+		},
+		"dashboard": {
+			"title": "Statistics",
+			"subtitle": "Website overview",
+			"refresh": "Refresh",
+			"load_error": "Could not load the statistics",
+			"empty": "No statistics available.",
+			"retry": "Try again",
+			"confetti": "Confetti fired",
+			"confetti_hint": "bursts since the start",
+			"contact": "Contact messages",
+			"contact_hint": "sent successfully",
+			"security_never": "never",
+			"failed_logins": "Failed logins (24h)",
+			"last_login": "Last login",
+			"traffic": "Website traffic",
+			"traffic_disconnected": "Not connected",
+			"traffic_hint": "Connect Google Analytics (GA4) in Vercel to see visitors.",
+			"visitors": "Visitors",
+			"pageviews": "Page views",
+			"qr_total": "Total QR scans",
+			"qr_top": "Most popular code",
+			"qr_scans": "{{count}} scans",
+			"qr_scans_one": "{{count}} scan",
+			"qr_empty": "No QR codes yet."
 		}
 	}
 }

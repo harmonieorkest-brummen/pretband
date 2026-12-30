@@ -22,7 +22,7 @@ import { useToast } from "@/context/ToastContext";
 import { AuthError, fetchRedirects, saveRedirects } from "@/utils/adminData";
 
 // Rows carry a stable client-only key so React never keys on the editable slug.
-type RedirectRow = RedirectEntry & { key: string };
+export type RedirectRow = RedirectEntry & { key: string };
 
 let rowCounter = 0;
 const makeKey = () => `redirect_${Date.now()}_${rowCounter++}`;
@@ -53,30 +53,42 @@ function internalUrl(section: string): string {
 
 // The stable URL the QR code encodes; only its destination changes.
 function qrUrl(slug: string): string {
-	return `${publicEnv.qrBaseUrl}/${slug}`;
+	return `${publicEnv.qrBaseUrl}/${trimDashes(slug)}`;
 }
 
+// A trailing dash stays while typing, or "zomer-actie" could never be typed.
 function sanitizeSlug(value: string): string {
 	return value
 		.toLowerCase()
 		.replace(/[^a-z0-9-]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+		.replace(/^-+/, "");
 }
+
+const trimDashes = (slug: string) => slug.replace(/-+$/, "");
 
 interface RedirectsEditorProps {
 	onBack: () => void;
 	onLogout: () => void;
+	/** Unsaved rows, kept by the parent so leaving this view loses nothing. */
+	draft?: RedirectRow[] | null;
+	onDraftChange?: (rows: RedirectRow[] | null) => void;
 }
 
-export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
+export function RedirectsEditor({
+	onBack,
+	onLogout,
+	draft,
+	onDraftChange,
+}: RedirectsEditorProps) {
 	const { t } = useTranslation();
 	const { showToast } = useToast();
-	const [rows, setRows] = useState<RedirectRow[]>([]);
+	const [rows, setRows] = useState<RedirectRow[]>(draft ?? []);
+	const [dirty, setDirty] = useState(!!draft);
+	const [savedSlugs, setSavedSlugs] = useState<Record<string, string>>({});
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [syncing, setSyncing] = useState(false);
 	const [expanded, setExpanded] = useState<string | null>(null);
-	const [flash, setFlash] = useState(false);
 
 	const token = localStorage.getItem("band_admin_token");
 
@@ -85,7 +97,12 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 		(async () => {
 			try {
 				const data = await fetchRedirects();
-				setRows((data.redirects ?? []).map((r) => ({ ...r, key: makeKey() })));
+				const loaded = (data.redirects ?? []).map((r) => ({
+					...r,
+					key: r.slug,
+				}));
+				setSavedSlugs(Object.fromEntries(loaded.map((r) => [r.key, r.slug])));
+				if (!draft) setRows(loaded);
 			} catch (err) {
 				console.error(err);
 				setLoadFailed(true);
@@ -99,8 +116,17 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 		})();
 	}, []);
 
+	const editRows = (next: (prev: RedirectRow[]) => RedirectRow[]) => {
+		setRows(next);
+		setDirty(true);
+	};
+
+	useEffect(() => {
+		if (dirty) onDraftChange?.(rows);
+	}, [dirty, rows, onDraftChange]);
+
 	const patchRow = (key: string, patch: Partial<RedirectRow>) => {
-		setRows((prev) =>
+		editRows((prev) =>
 			prev.map((r) => (r.key === key ? { ...r, ...patch } : r)),
 		);
 	};
@@ -112,12 +138,13 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 			url: "",
 			label: "",
 		};
-		setRows((prev) => [...prev, row]);
+		editRows((prev) => [...prev, row]);
 		setExpanded(row.key);
 	};
 
 	const deleteRow = (key: string) => {
-		setRows((prev) => prev.filter((r) => r.key !== key));
+		if (!window.confirm(t("admin.confirm.redirect"))) return;
+		editRows((prev) => prev.filter((r) => r.key !== key));
 		setExpanded((p) => (p === key ? null : p));
 	};
 
@@ -134,20 +161,20 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 	const validate = (): string | null => {
 		const seen = new Set<string>();
 		for (const row of rows) {
-			if (!SLUG_PATTERN.test(row.slug)) {
+			if (!SLUG_PATTERN.test(trimDashes(row.slug))) {
 				return t("admin.redirects.invalid_slug", {
 					slug: row.slug || "∅",
 					defaultValue:
 						'Invalid name "{{slug}}": use only lowercase letters, numbers and dashes.',
 				});
 			}
-			if (seen.has(row.slug)) {
+			if (seen.has(trimDashes(row.slug))) {
 				return t("admin.redirects.duplicate_slug", {
 					slug: row.slug,
 					defaultValue: 'Duplicate name "{{slug}}".',
 				});
 			}
-			seen.add(row.slug);
+			seen.add(trimDashes(row.slug));
 
 			try {
 				const parsed = new URL(row.url);
@@ -184,13 +211,22 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 		setSyncing(true);
 		try {
 			await saveRedirects(token, {
-				redirects: rows.map(({ slug, url, label }) => ({ slug, url, label })),
+				redirects: rows.map(({ slug, url, label }) => ({
+					slug: trimDashes(slug),
+					url,
+					label,
+				})),
 			});
 			// Refetch so scan counts stay in sync after a save.
 			const fresh = await fetchRedirects();
-			setRows((fresh.redirects ?? []).map((r) => ({ ...r, key: makeKey() })));
-			setFlash(true);
-			setTimeout(() => setFlash(false), 1600);
+			const reloaded = (fresh.redirects ?? []).map((r) => ({
+				...r,
+				key: r.slug,
+			}));
+			setRows(reloaded);
+			setSavedSlugs(Object.fromEntries(reloaded.map((r) => [r.key, r.slug])));
+			setDirty(false);
+			onDraftChange?.(null);
 			showToast(
 				t("admin.toasts.redirects_success", "QR codes saved to the cloud!"),
 				"success",
@@ -233,7 +269,7 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 				onBack={onBack}
 				onSave={handleSave}
 				isSyncing={syncing}
-				flash={flash}
+				unsaved={dirty}
 				addItem={addRow}
 				addItemLabel={t("admin.redirects.new_button", "New code")}
 			/>
@@ -299,6 +335,14 @@ export function RedirectsEditor({ onBack, onLogout }: RedirectsEditorProps) {
 												placeholder="flyer"
 												required
 											/>
+											{savedSlugs[row.key] &&
+												savedSlugs[row.key] !== trimDashes(row.slug) && (
+													<p role="alert" className="text-pret-red text-sm">
+														{t("admin.redirects.rename_warning", {
+															slug: savedSlugs[row.key],
+														})}
+													</p>
+												)}
 											<Input
 												id={`label-${row.key}`}
 												label={t("admin.redirects.fields.label", "Label")}

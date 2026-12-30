@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/atoms/Button";
 import { useData } from "@/context/DataContext";
 import { useToast } from "@/context/ToastContext";
-import en from "@/locales/en.json";
-import nl from "@/locales/nl.json";
 import { LandingScreen } from "@/pages/admin/views/LandingScreen";
 import { LoginScreen } from "@/pages/admin/views/LoginScreen";
+import type { RedirectRow } from "@/pages/admin/views/RedirectsEditor";
 import {
 	AuthError,
 	persistData,
@@ -22,11 +22,6 @@ const AgendaEditor = lazy(() =>
 const MembersEditor = lazy(() =>
 	import("@/pages/admin/views/MembersEditor").then((m) => ({
 		default: m.MembersEditor,
-	})),
-);
-const TranslationsEditor = lazy(() =>
-	import("@/pages/admin/views/TranslationsEditor").then((m) => ({
-		default: m.TranslationsEditor,
 	})),
 );
 const GalleryEditor = lazy(() =>
@@ -51,27 +46,80 @@ export default function AdminPanel() {
 	const [token, setToken] = useState(() =>
 		localStorage.getItem("band_admin_token"),
 	);
-	const [view, setView] = useState("landing");
+	const navigate = useNavigate();
+	const view = useLocation().pathname.split("/")[2] || "landing";
+	const setView = useCallback(
+		(next: string) =>
+			navigate(next === "landing" ? "/admin" : `/admin/${next}`),
+		[navigate],
+	);
 	const { data: contextData, loading, error, refetch } = useData();
-	const [data, setData] = useState<SiteData | undefined>(contextData);
+	// `saved` is what the server has; a part of `data` that differs is unsaved.
+	const [{ data, saved }, setState] = useState<{
+		data?: SiteData;
+		saved?: SiteData;
+	}>({ data: contextData, saved: contextData });
+	const [redirectDraft, setRedirectDraft] = useState<RedirectRow[] | null>(
+		null,
+	);
 	const [syncing, setSyncing] = useState(false);
 
+	// A reload replaces only the parts without unsaved changes.
 	useEffect(() => {
-		if (contextData) {
-			setData(contextData);
-		}
+		if (!contextData) return;
+		setState((s) => {
+			const keep = <K extends keyof SiteData>(k: K): SiteData[K] =>
+				s.data && s.saved && s.data[k] !== s.saved[k]
+					? s.data[k]
+					: contextData[k];
+			return {
+				data: { members: keep("members"), agenda: keep("agenda") },
+				saved: contextData,
+			};
+		});
 	}, [contextData]);
 
+	const unsaved = {
+		members: data?.members !== saved?.members,
+		agenda: data?.agenda !== saved?.agenda,
+		redirects: redirectDraft !== null,
+	};
+	const hasUnsaved = unsaved.members || unsaved.agenda || unsaved.redirects;
+
+	useEffect(() => {
+		if (!hasUnsaved) return;
+		const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+		window.addEventListener("beforeunload", warn);
+		return () => window.removeEventListener("beforeunload", warn);
+	}, [hasUnsaved]);
+
 	const handleChange = (next: SiteData) => {
-		setData(next);
+		setState((s) => ({ ...s, data: next }));
 		persistData(next);
 	};
 
+	const markSaved = <K extends keyof SiteData>(k: K, value: SiteData[K]) =>
+		setState((s) =>
+			s.saved ? { ...s, saved: { ...s.saved, [k]: value } } : s,
+		);
+
+	const handleLogout = useCallback(() => {
+		localStorage.removeItem("band_admin_token");
+		setToken(null);
+		setView("landing");
+	}, [setView]);
+
 	const handleSaveMembers = async () => {
 		if (!token || !data) return;
+		const keys = data.members.sections.map((s) => s.key);
+		if (keys.some((k) => !k) || new Set(keys).size !== keys.length) {
+			showToast(t("admin.members.invalid_names"), "error");
+			return;
+		}
 		setSyncing(true);
 		try {
 			await saveMembers(token, data.members);
+			markSaved("members", data.members);
 			await refetch();
 			showToast(t("admin.toasts.members_success"), "success");
 		} catch (err) {
@@ -95,6 +143,7 @@ export default function AdminPanel() {
 		setSyncing(true);
 		try {
 			await saveAgenda(token, data.agenda);
+			markSaved("agenda", data.agenda);
 			await refetch();
 			showToast(t("admin.toasts.agenda_success"), "success");
 		} catch (err) {
@@ -118,11 +167,15 @@ export default function AdminPanel() {
 		setToken(t);
 	};
 
-	const handleLogout = () => {
-		localStorage.removeItem("band_admin_token");
-		setToken(null);
-		setView("landing");
+	const confirmLogout = () => {
+		if (hasUnsaved && !window.confirm(t("admin.confirm.logout"))) return;
+		setState((v) => ({ ...v, data: v.saved }));
+		setRedirectDraft(null);
+		handleLogout();
 	};
+
+	// GitHub Pages sends no frame-ancestors header, so refuse to render framed.
+	if (window.top !== window.self) return null;
 
 	if (!token) return <LoginScreen onSuccess={handleLogin} />;
 
@@ -139,7 +192,7 @@ export default function AdminPanel() {
 			</div>
 		);
 
-	if (loading || !data)
+	if (!data)
 		return (
 			<div className="flex min-h-screen items-center justify-center">
 				<div className="border-pret-yellow h-12 w-12 animate-spin rounded-full border-t-2 border-b-2" />
@@ -152,7 +205,6 @@ export default function AdminPanel() {
 	if (
 		view === "agenda" ||
 		view === "members" ||
-		view === "translations" ||
 		view === "gallery" ||
 		view === "redirects" ||
 		view === "dashboard"
@@ -167,6 +219,7 @@ export default function AdminPanel() {
 			>
 				{view === "agenda" && (
 					<AgendaEditor
+						unsaved={unsaved.agenda}
 						data={data}
 						onChange={handleChange}
 						onSave={handleSaveAgenda}
@@ -176,17 +229,11 @@ export default function AdminPanel() {
 				)}
 				{view === "members" && (
 					<MembersEditor
+						unsaved={unsaved.members}
 						data={data}
 						onChange={handleChange}
 						onSave={handleSaveMembers}
 						isSyncing={syncing}
-						onBack={() => setView("landing")}
-					/>
-				)}
-				{view === "translations" && (
-					<TranslationsEditor
-						nl={nl}
-						en={en}
 						onBack={() => setView("landing")}
 					/>
 				)}
@@ -198,6 +245,8 @@ export default function AdminPanel() {
 				)}
 				{view === "redirects" && (
 					<RedirectsEditor
+						draft={redirectDraft}
+						onDraftChange={setRedirectDraft}
 						onBack={() => setView("landing")}
 						onLogout={handleLogout}
 					/>
@@ -213,6 +262,11 @@ export default function AdminPanel() {
 	}
 
 	return (
-		<LandingScreen data={data} onSelect={setView} onLogout={handleLogout} />
+		<LandingScreen
+			data={data}
+			unsaved={unsaved}
+			onSelect={setView}
+			onLogout={confirmLogout}
+		/>
 	);
 }

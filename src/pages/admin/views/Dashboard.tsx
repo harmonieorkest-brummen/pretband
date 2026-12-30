@@ -11,7 +11,6 @@ interface DashboardProps {
 	onLogout: () => void;
 }
 
-const nf = new Intl.NumberFormat("nl-NL");
 const CARD =
 	"animate-fade-in rounded-[2rem] border border-white/10 bg-white/5 p-8";
 const BIG = "font-display text-5xl text-pret-yellow tabular-nums";
@@ -40,42 +39,35 @@ function StatCard({
 }
 
 function SecurityCard({ security }: { security: AdminStats["security"] }) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const nf = new Intl.NumberFormat(i18n.language);
 	const lastLogin = security.lastLogin
-		? new Date(security.lastLogin).toLocaleString("nl-NL")
-		: t("admin.dashboard.security_never", "nog nooit");
+		? new Date(security.lastLogin).toLocaleString(i18n.language)
+		: t("admin.dashboard.security_never");
 	return (
 		<div className={CARD}>
 			<div className="mb-4 text-4xl">🔒</div>
 			<div className={BIG}>{nf.format(security.failedLogins24h)}</div>
-			<div className={LABEL}>
-				{t("admin.dashboard.failed_logins", "Mislukte logins (24u)")}
-			</div>
+			<div className={LABEL}>{t("admin.dashboard.failed_logins")}</div>
 			<div className={HINT}>
-				{t("admin.dashboard.last_login", "Laatste login")}: {lastLogin}
+				{t("admin.dashboard.last_login")}: {lastLogin}
 			</div>
 		</div>
 	);
 }
 
 function TrafficCard({ traffic }: { traffic: AdminStats["traffic"] }) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const nf = new Intl.NumberFormat(i18n.language);
 	if (!traffic.connected) {
 		return (
 			<div className={CARD}>
 				<div className="mb-4 text-4xl">📈</div>
 				<div className="font-display text-3xl text-white/40">
-					{t("admin.dashboard.traffic_disconnected", "Niet gekoppeld")}
+					{t("admin.dashboard.traffic_disconnected")}
 				</div>
-				<div className={LABEL}>
-					{t("admin.dashboard.traffic", "Websiteverkeer")}
-				</div>
-				<div className={HINT}>
-					{t(
-						"admin.dashboard.traffic_hint",
-						"Koppel Google Analytics (GA4) in Vercel om bezoekers te zien.",
-					)}
-				</div>
+				<div className={LABEL}>{t("admin.dashboard.traffic")}</div>
+				<div className={HINT}>{t("admin.dashboard.traffic_hint")}</div>
 			</div>
 		);
 	}
@@ -86,45 +78,44 @@ function TrafficCard({ traffic }: { traffic: AdminStats["traffic"] }) {
 				<div>
 					<div className={BIG}>{nf.format(traffic.activeUsers)}</div>
 					<div className="mt-1 text-xs tracking-widest text-white/40 uppercase">
-						{t("admin.dashboard.visitors", "Bezoekers")}
+						{t("admin.dashboard.visitors")}
 					</div>
 				</div>
 				<div>
 					<div className={BIG}>{nf.format(traffic.pageViews)}</div>
 					<div className="mt-1 text-xs tracking-widest text-white/40 uppercase">
-						{t("admin.dashboard.pageviews", "Paginaweergaven")}
+						{t("admin.dashboard.pageviews")}
 					</div>
 				</div>
 			</div>
 			<div className={LABEL}>
-				{t("admin.dashboard.traffic", "Websiteverkeer")} · {traffic.rangeDays}d
+				{t("admin.dashboard.traffic")} · {traffic.rangeDays}d
 			</div>
 		</div>
 	);
 }
 
 function QrCard({ qr }: { qr: AdminStats["qr"] }) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const nf = new Intl.NumberFormat(i18n.language);
 	return (
 		<div className={`${CARD} md:col-span-2 lg:col-span-3`}>
 			<div className="flex flex-wrap items-baseline justify-between gap-4">
 				<div>
 					<div className="mb-2 text-4xl">🔗</div>
 					<div className={BIG}>{nf.format(qr.totalScans)}</div>
-					<div className={LABEL}>
-						{t("admin.dashboard.qr_total", "QR-scans totaal")}
-					</div>
+					<div className={LABEL}>{t("admin.dashboard.qr_total")}</div>
 				</div>
 				{qr.topCode && (
 					<div className="text-right">
 						<div className="text-xs tracking-widest text-white/40 uppercase">
-							{t("admin.dashboard.qr_top", "Populairste code")}
+							{t("admin.dashboard.qr_top")}
 						</div>
 						<div className="font-display text-2xl text-white">
 							{qr.topCode.label || qr.topCode.slug}
 						</div>
 						<div className="text-pret-yellow text-sm">
-							{t("admin.dashboard.qr_scans", "{{count}} scans", {
+							{t("admin.dashboard.qr_scans", {
 								count: qr.topCode.scans,
 							})}
 						</div>
@@ -150,7 +141,7 @@ function QrCard({ qr }: { qr: AdminStats["qr"] }) {
 				</ul>
 			) : (
 				<div className="mt-6 text-white/40">
-					{t("admin.dashboard.qr_empty", "Nog geen QR-codes aangemaakt.")}
+					{t("admin.dashboard.qr_empty")}
 				</div>
 			)}
 		</div>
@@ -158,7 +149,8 @@ function QrCard({ qr }: { qr: AdminStats["qr"] }) {
 }
 
 export function Dashboard({ onBack, onLogout }: DashboardProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const nf = new Intl.NumberFormat(i18n.language);
 	const { showToast } = useToast();
 	const [stats, setStats] = useState<AdminStats | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -176,10 +168,7 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 			if (err instanceof AuthError) {
 				onLogout();
 			} else {
-				showToast(
-					t("admin.dashboard.load_error", "Kon statistieken niet laden"),
-					"error",
-				);
+				showToast(t("admin.dashboard.load_error"), "error");
 			}
 		} finally {
 			setLoading(false);
@@ -193,12 +182,11 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 	return (
 		<div className="mx-auto min-h-screen max-w-6xl px-6 py-20">
 			<AdminTopBar
-				title={t("admin.dashboard.title", "STATISTIEKEN")}
-				stat={t("admin.dashboard.subtitle", "OVERZICHT VAN DE WEBSITE")}
+				title={t("admin.dashboard.title")}
+				stat={t("admin.dashboard.subtitle")}
 				onBack={onBack}
 				onSave={() => {}}
 				isSyncing={false}
-				flash={false}
 				hideSaveButton
 			>
 				<Button
@@ -208,7 +196,7 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 					className="inline-flex items-center gap-2"
 				>
 					<RefreshCw className={loading ? "animate-spin" : ""} />
-					{t("admin.dashboard.refresh", "Vernieuwen")}
+					{t("admin.dashboard.refresh")}
 				</Button>
 			</AdminTopBar>
 
@@ -221,14 +209,14 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 					<StatCard
 						icon="🎉"
 						value={nf.format(stats.confetti.bursts)}
-						label={t("admin.dashboard.confetti", "Confetti afgevuurd")}
-						hint={t("admin.dashboard.confetti_hint", "bursts sinds de start")}
+						label={t("admin.dashboard.confetti")}
+						hint={t("admin.dashboard.confetti_hint")}
 					/>
 					<StatCard
 						icon="📬"
 						value={nf.format(stats.contact.submissions)}
-						label={t("admin.dashboard.contact", "Contactberichten")}
-						hint={t("admin.dashboard.contact_hint", "succesvol verzonden")}
+						label={t("admin.dashboard.contact")}
+						hint={t("admin.dashboard.contact_hint")}
 					/>
 					<SecurityCard security={stats.security} />
 					<TrafficCard traffic={stats.traffic} />
@@ -236,11 +224,9 @@ export function Dashboard({ onBack, onLogout }: DashboardProps) {
 				</div>
 			) : (
 				<div className="py-32 text-center">
-					<p className="mb-6 text-white/50">
-						{t("admin.dashboard.empty", "Geen statistieken beschikbaar.")}
-					</p>
+					<p className="mb-6 text-white/50">{t("admin.dashboard.empty")}</p>
 					<Button variant="outline" size="sm" onClick={load}>
-						{t("admin.dashboard.retry", "Opnieuw proberen")}
+						{t("admin.dashboard.retry")}
 					</Button>
 				</div>
 			)}

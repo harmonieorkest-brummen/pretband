@@ -37,3 +37,6 @@ vi.mock("@/context/EasterEggContext", async (importOriginal) => {
 		}),
 	};
 });
+
+// jsdom has no confirm dialog; tests accept it unless they say otherwise.
+window.confirm = () => true;

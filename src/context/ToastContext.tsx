@@ -3,6 +3,7 @@ import {
 	type ReactNode,
 	useCallback,
 	useContext,
+	useMemo,
 	useState,
 } from "react";
 import { Toast, type ToastType } from "../components/ui/atoms/Toast";
@@ -31,10 +32,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 		setToasts((prev) => prev.filter((t) => t.id !== id));
 	}, []);
 
+	// A new object here would re-render every consumer on every message.
+	const value = useMemo(() => ({ showToast }), [showToast]);
+
 	return (
-		<ToastContext.Provider value={{ showToast }}>
+		<ToastContext.Provider value={value}>
 			{children}
-			<div className="toast-container">
+			<div
+				aria-live="polite"
+				className="fixed top-8 right-8 z-[100] flex flex-col items-end gap-3"
+			>
 				{toasts.map((t) => (
 					<Toast
 						key={t.id}

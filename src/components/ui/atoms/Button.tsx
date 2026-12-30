@@ -9,6 +9,7 @@ interface ButtonProps {
 	onClick?: React.MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 	type?: "button" | "submit" | "reset";
 	disabled?: boolean;
+	"aria-label"?: string;
 }
 
 export function Button({
@@ -20,6 +21,7 @@ export function Button({
 	onClick,
 	type = "button",
 	disabled = false,
+	"aria-label": ariaLabel,
 }: ButtonProps) {
 	const baseStyles =
 		"inline-block font-display uppercase transition-all duration-300 transform active:translate-y-1 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-pret-yellow focus-visible:ring-offset-4 focus-visible:ring-offset-pret-dark disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:rotate-0 disabled:active:translate-y-0";
@@ -58,6 +60,7 @@ export function Button({
 			className={combinedClasses}
 			onClick={onClick}
 			disabled={disabled}
+			aria-label={ariaLabel}
 		>
 			{children}
 		</button>

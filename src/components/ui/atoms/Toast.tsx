@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type ToastType = "success" | "error" | "info";
 
@@ -17,13 +17,16 @@ export function Toast({
 }: ToastProps) {
 	const [visible, setVisible] = useState(true);
 
+	const close = useRef(onClose);
+	close.current = onClose;
+
 	useEffect(() => {
 		const timer = setTimeout(() => {
 			setVisible(false);
-			setTimeout(onClose, 300); // Wait for exit animation
+			setTimeout(() => close.current(), 300); // Wait for exit animation
 		}, duration);
 		return () => clearTimeout(timer);
-	}, [duration, onClose]);
+	}, [duration]);
 
 	const bgClass =
 		type === "success"
@@ -34,7 +37,7 @@ export function Toast({
 
 	return (
 		<div
-			className={`fixed top-8 right-8 z-[100] transform transition-all duration-300 ${visible ? "translate-y-0 scale-100 opacity-100" : "-translate-y-4 scale-95 opacity-0"}`}
+			className={`transform transition-all duration-300 ${visible ? "translate-y-0 scale-100 opacity-100" : "-translate-y-4 scale-95 opacity-0"}`}
 		>
 			<div
 				className={`${bgClass} font-display flex items-center gap-4 rounded-2xl border border-white/10 px-6 py-4 text-sm font-bold tracking-wider uppercase shadow-2xl`}

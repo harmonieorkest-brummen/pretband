@@ -37,10 +37,11 @@ export function Agenda() {
 	const { t, i18n } = useTranslation();
 	const { data } = useData();
 	const lang = useMemo(() => normalizeLang(i18n.language), [i18n.language]);
+	// "sv-SE" formats as YYYY-MM-DD in local time, like the stored dates.
+	const today = new Date().toLocaleDateString("sv-SE");
 	const events =
-		data?.agenda.events.filter(
-			(event: AgendaEvent) => new Date(event.date) > new Date(),
-		) || [];
+		data?.agenda.events.filter((event: AgendaEvent) => event.date >= today) ||
+		[];
 
 	return (
 		<section id="agenda" className="relative py-40">

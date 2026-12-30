@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataProvider } from "@/context/DataContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -16,9 +17,10 @@ import {
 } from "@/utils/adminData";
 
 // i18n: the panel and every real child editor only consume `t`; return the key.
+const t = vi.hoisted(() => (key: string) => key);
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string) => key,
+		t,
 		i18n: { language: "nl", changeLanguage: vi.fn() },
 	}),
 	Trans: ({ children }: { children: React.ReactNode }) => children,
@@ -69,7 +71,9 @@ function renderAdmin() {
 	return render(
 		<ToastProvider>
 			<DataProvider>
-				<AdminPanel />
+				<MemoryRouter initialEntries={["/admin"]}>
+					<AdminPanel />
+				</MemoryRouter>
 			</DataProvider>
 		</ToastProvider>,
 	);
@@ -157,8 +161,8 @@ describe("AdminPage (orchestrator)", () => {
 	it("shows the landing dashboard when authenticated with loaded data", async () => {
 		await renderAuthed();
 		expect(screen.getByText("admin.landing.title")).toBeInTheDocument();
-		// All six section tiles are present.
-		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(6);
+		// All section tiles are present.
+		expect(screen.getAllByText("admin.landing.edit_button")).toHaveLength(5);
 	});
 
 	it("switches into the agenda editor and back to the landing", async () => {
@@ -174,13 +178,6 @@ describe("AdminPage (orchestrator)", () => {
 	it("switches into the members editor and back", async () => {
 		await renderAuthed();
 		await gotoView("members", "admin.members.title");
-		fireEvent.click(screen.getAllByRole("button")[0]);
-		await screen.findByText("admin.landing.title");
-	});
-
-	it("switches into the translations editor and back", async () => {
-		await renderAuthed();
-		await gotoView("translations", "admin.translations.title");
 		fireEvent.click(screen.getAllByRole("button")[0]);
 		await screen.findByText("admin.landing.title");
 	});
@@ -303,5 +300,55 @@ describe("AdminPage (orchestrator)", () => {
 
 		await screen.findByText("admin.login.title");
 		expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+	});
+
+	it("keeps unsaved agenda changes when members are saved", async () => {
+		await renderAuthed();
+		await gotoView("agenda", "admin.agenda.new_button");
+		fireEvent.click(screen.getByText("admin.agenda.new_button"));
+		fireEvent.click(screen.getByRole("button", { name: "admin.back" }));
+		await screen.findByText("admin.unsaved");
+
+		await gotoView("members", "admin.members.new_section");
+		fireEvent.click(
+			screen.getByRole("button", { name: /admin\.members\.save_cloud/ }),
+		);
+		await screen.findByText("admin.toasts.members_success");
+		fireEvent.click(screen.getByRole("button", { name: "admin.back" }));
+		await gotoView("agenda", "admin.agenda.new_button");
+
+		expect(screen.queryByText("admin.agenda.empty")).not.toBeInTheDocument();
+		expect(screen.getByText("admin.unsaved")).toBeInTheDocument();
+	});
+
+	it("keeps unsaved QR codes when leaving the editor", async () => {
+		await renderAuthed();
+		await gotoView("redirects", "admin.redirects.title");
+		fireEvent.click(await screen.findByText("admin.redirects.new_button"));
+		fireEvent.click(screen.getByRole("button", { name: "admin.back" }));
+		await gotoView("redirects", "admin.redirects.title");
+
+		expect(await screen.findByText("/\u2026")).toBeInTheDocument();
+	});
+
+	it("asks for a section name before saving members", async () => {
+		await renderAuthed();
+		await gotoView("members", "admin.members.new_section");
+		fireEvent.click(screen.getByText("admin.members.new_section"));
+		fireEvent.click(
+			screen.getByRole("button", { name: /admin\.members\.save_cloud/ }),
+		);
+
+		await screen.findByText("admin.members.invalid_names");
+		expect(saveMembers).not.toHaveBeenCalled();
+	});
+
+	it("asks statistics once when they fail to load", async () => {
+		vi.mocked(fetchStats).mockRejectedValue(new Error("down"));
+		await renderAuthed();
+		await gotoView("dashboard", "admin.dashboard.load_error");
+		await new Promise((r) => setTimeout(r, 200));
+
+		expect(fetchStats).toHaveBeenCalledTimes(1);
 	});
 });
